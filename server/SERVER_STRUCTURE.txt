@@ -1,0 +1,241 @@
+================================================================================
+                    PROMPTCRED SERVER STRUCTURE GUIDE
+           Backend Application for Prompt Engineering Assessment Platform
+================================================================================
+
+PORT - 7001
+
+server/
+│
+├── .env
+│   └── Environment variables (Database URL, API Keys, Port configuration)
+│
+├── server.js
+│   └── Main entry point - Initializes Express app, sets up middleware, and routes
+│       ├── Sets up CORS, JSON body parser
+│       ├── Mounts all API routes with /ptc/api base path
+│       └── Connects to MongoDB via Mongoose
+│
+├── config/
+│   │
+│   └── llmConfig.js
+│       └── LLM (Large Language Model) configuration
+│           ├── Stores LLM provider settings
+│           ├── API keys and model parameters
+│           └── Used for AI-powered assessment evaluation
+│
+├── middleware/
+│   │
+│   └── auth.js
+│       └── Authentication middleware
+│           ├── JWT token validation
+│           ├── Protects routes that require authentication
+│           └── Extracts user info from request headers
+│
+├── models/
+│   │   [Database Schema Definitions - All use Mongoose ODM]
+│   │
+│   ├── User.js
+│   │   └── User account schema
+│   │       ├── Email, password, role (admin/user)
+│   │       ├── User credentials and profile info
+│   │       └── References to companies and departments
+│   │
+│   ├── Company.js
+│   │   └── Organization/Company schema
+│   │       ├── Company name, metadata
+│   │       ├── Stores company information
+│   │       └── Links to departments
+│   │
+│   ├── Department.js
+│   │   └── Department within a company
+│   │       ├── Department name, description
+│   │       ├── Organizes users into teams
+│   │       └── References to parent company
+│   │
+│   ├── Folder.js
+│   │   └── Assessment folder/collection schema
+│   │       ├── Groups related assessments
+│   │       ├── Folder metadata and hierarchy
+│   │       └── Contains multiple levels/assessments
+│   │
+│   ├── Level.js
+│   │   └── Assessment level/difficulty schema
+│   │       ├── Defines assessment difficulty levels
+│   │       ├── Level properties and configuration
+│   │       └── References to questions
+│   │
+│   ├── MCQQuestion.js
+│   │   └── Multiple Choice Question schema
+│   │       ├── Question text, options, correct answer
+│   │       ├── Scoring and difficulty metadata
+│   │       └── Associated with levels
+│   │
+│   ├── MCQResponse.js
+│   │   └── User's MCQ answer record
+│   │       ├── User's selected option, timestamp
+│   │       ├── Scoring and feedback
+│   │       └── Links to question and user
+│   │
+│   ├── SubjectiveQuestion.js
+│   │   └── Open-ended/Subjective question schema
+│   │       ├── Question text and expected answer
+│   │       ├── Evaluation criteria
+│   │       └── Associated with levels
+│   │
+│   ├── SubjectiveResponse.js
+│   │   └── User's subjective answer record
+│   │       ├── User's answer text
+│   │       ├── LLM evaluation results
+│   │       └── Score and feedback
+│   │
+│   ├── LevelResponse.js
+│   │   └── User's overall level assessment record
+│   │       ├── Tracks completion of entire level
+│   │       ├── Overall score and time taken
+│   │       └── References all Q&A for that level
+│   │
+│   ├── EvaluationMetric.js
+│   │   └── Metrics for assessing responses
+│   │       ├── Grading criteria definitions
+│   │       ├── Scoring rules and weights
+│   │       └── Used for LLM-based evaluation
+│   │
+│   ├── SystemPrompt.js
+│   │   └── AI system prompt templates
+│   │       ├── Instructions for LLM evaluation
+│   │       ├── Context and guidelines for AI
+│   │       └── Can be customized per assessment
+│   │
+│   └── Image.js
+│       └── Image/Media schema
+│           ├── Stores image metadata
+│           ├── References images used in questions
+│           └── For visual content in assessments
+│
+├── routes/
+│   │   [API Endpoint Handlers - Each handles specific resource operations]
+│   │
+│   ├── users.js
+│   │   └── User management endpoints
+│   │       ├── POST /ptc/api/user/register - Create new user
+│   │       ├── POST /ptc/api/user/login - Authenticate user
+│   │       ├── GET /ptc/api/user/:id - Get user details
+│   │       └── PUT /ptc/api/user/:id - Update user profile
+│   │
+│   ├── companies.js
+│   │   └── Company management endpoints
+│   │       ├── POST /ptc/api/companies - Create company
+│   │       ├── GET /ptc/api/companies - List all companies
+│   │       ├── GET /ptc/api/companies/:id - Get company details
+│   │       └── PUT /ptc/api/companies/:id - Update company
+│   │
+│   ├── departments.js
+│   │   └── Department management endpoints
+│   │       ├── POST /ptc/api/departments - Create department
+│   │       ├── GET /ptc/api/departments - List departments
+│   │       ├── GET /ptc/api/departments/:id - Get department details
+│   │       └── PUT /ptc/api/departments/:id - Update department
+│   │
+│   ├── folders.js
+│   │   └── Assessment folder endpoints
+│   │       ├── POST /ptc/api/folders - Create folder
+│   │       ├── GET /ptc/api/folders - List folders
+│   │       ├── GET /ptc/api/folders/:id - Get folder details
+│   │       └── DELETE /ptc/api/folders/:id - Delete folder
+│   │
+│   ├── levels.js
+│   │   └── Assessment level endpoints
+│   │       ├── POST /ptc/api/levels - Create level
+│   │       ├── GET /ptc/api/levels - List all levels
+│   │       ├── GET /ptc/api/levels/:id - Get level details
+│   │       └── PUT /ptc/api/levels/:id - Update level
+│   │
+│   ├── mcqQuestions.js
+│   │   └── MCQ question management endpoints
+│   │       ├── POST /ptc/api/mcq - Create MCQ question
+│   │       ├── GET /ptc/api/mcq - List MCQ questions
+│   │       ├── GET /ptc/api/mcq/:id - Get question details
+│   │       └── PUT /ptc/api/mcq/:id - Update question
+│   │
+│   ├── mcqResponses.js
+│   │   └── MCQ answer submission endpoints
+│   │       ├── POST /ptc/api/mcqResponses - Submit answer
+│   │       ├── GET /ptc/api/mcqResponses - Get user's MCQ responses
+│   │       └── GET /ptc/api/mcqResponses/:id - Get specific response
+│   │
+│   ├── subjectiveQuestions.js
+│   │   └── Subjective question management endpoints
+│   │       ├── POST /ptc/api/subjectiveQuestions - Create question
+│   │       ├── GET /ptc/api/subjectiveQuestions - List questions
+│   │       ├── GET /ptc/api/subjectiveQuestions/:id - Get question details
+│   │       └── PUT /ptc/api/subjectiveQuestions/:id - Update question
+│   │
+│   ├── subjectiveResponses.js
+│   │   └── Subjective answer submission endpoints
+│   │       ├── POST /ptc/api/subjectiveResponses - Submit answer
+│   │       ├── GET /ptc/api/subjectiveResponses - Get user's responses
+│   │       └── GET /ptc/api/subjectiveResponses/:id - Get specific response
+│   │
+│   ├── levelResponses.js
+│   │   └── Level completion tracking endpoints
+│   │       ├── POST /ptc/api/levelResponses - Record level completion
+│   │       ├── GET /ptc/api/levelResponses - Get user's level attempts
+│   │       └── GET /ptc/api/levelResponses/:id - Get specific attempt
+│   │
+│   ├── systemPrompts.js
+│   │   └── System prompt management endpoints
+│   │       ├── POST /ptc/api/systemPrompts - Create prompt template
+│   │       ├── GET /ptc/api/systemPrompts - List all prompts
+│   │       ├── GET /ptc/api/systemPrompts/:id - Get prompt details
+│   │       └── PUT /ptc/api/systemPrompts/:id - Update prompt
+│   │
+│   ├── evaluationMetrics.js
+│   │   └── Evaluation criteria management endpoints
+│   │       ├── POST /ptc/api/evaluationMetrics - Create metric
+│   │       ├── GET /ptc/api/evaluationMetrics - List metrics
+│   │       ├── GET /ptc/api/evaluationMetrics/:id - Get metric details
+│   │       └── PUT /ptc/api/evaluationMetrics/:id - Update metric
+│   │
+│   └── reports.js
+│       └── Assessment report generation endpoints
+│           ├── GET /ptc/api/reports/:userId - Generate user report
+│           ├── GET /ptc/api/reports/level/:levelId - Level performance report
+│           └── POST /ptc/api/reports/export - Export report as file
+│
+└── utils/
+    │   [Utility Functions - Helper functions used across the application]
+    │
+    ├── assessmentUtil.js
+    │   └── Assessment-related utility functions
+    │       ├── Calculate scores from responses
+    │       ├── Validate assessment data
+    │       ├── Process assessment results
+    │       └── Format assessment output
+    │
+    ├── generateUserKey.js
+    │   └── Generate unique user identifiers
+    │       ├── Creates unique session keys
+    │       ├── Generates secure user tokens
+    │       └── User identification helpers
+    │
+    ├── inferenceUtil.js
+    │   └── LLM inference utility functions
+    │       ├── Call external LLM APIs
+    │       ├── Process LLM responses
+    │       ├── Handle inference errors
+    │       └── Cache inference results
+    │
+    ├── systemPromptUtil.js
+    │   └── System prompt management utilities
+    │       ├── Load prompt templates
+    │       ├── Substitute variables in prompts
+    │       ├── Validate prompt structure
+    │       └── Generate dynamic prompts
+    │
+    └── systemPromptTail.js
+        └── Common system prompt ending/suffix
+            ├── Standard completion instructions for LLM
+            ├── Formatting guidelines for LLM output
+            ├── JSON response structure definition
+            └── Reusable tail for all system prompts

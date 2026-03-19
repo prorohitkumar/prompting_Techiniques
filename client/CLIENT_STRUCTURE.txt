@@ -1,0 +1,423 @@
+================================================================================
+                    PROMPTCRED CLIENT STRUCTURE GUIDE
+           Frontend Application for Prompt Engineering Assessment Platform
+================================================================================
+
+PORT - 3000
+
+client/
+│
+├── index.html
+│   └── Root HTML file - Entry point for the React application
+│       └── Contains root div for React mounting
+|
+└── src/
+    │   Root source directory for all application code
+    │
+    ├── main.jsx
+    │   └── Application entry point
+    │       ├── Mounts React app to DOM
+    │       ├── Initializes providers and context
+    │       └── Loads global styles
+    │
+    ├── index.css
+    │   └── Global stylesheet
+    │       ├── TailwindCSS imports
+    │       ├── Global styles
+    │       └── CSS custom properties/variables
+    │
+    ├── App.jsx
+    │   └── Root component of the application
+    │       ├── Router setup with all routes
+    │       ├── Global layout wrapper
+    │       ├── Provider setup (Theme, Auth context)
+    │       └── Main application structure
+    │
+    ├── apiEndpoints.js
+    │   └── Centralized API endpoint definitions
+    │       ├── Base URL configuration
+    │       ├── All API route paths
+    │       ├── Environment-based URL switching
+    │       └── Prevents hardcoded URLs throughout app
+    │
+    ├── assets/
+    │   └── Application-specific assets
+    │       ├── Images used in components
+    │       ├── Logos and icons
+    │       └── Static media files
+    │
+    ├── constant/
+    │   │   Application-wide constants and configuration
+    │   │
+    │   └── themeColors.js
+    │       └── Theme color definitions
+    │           ├── Color palettes for light/dark modes
+    │           ├── Brand colors
+    │           ├── Status colors (success, error, warning)
+    │           └── Used by UI components for consistency
+    │
+    ├── context/
+    │   │   React Context API for global state management
+    │   │
+    │   ├── AuthContext.jsx
+    │   │   └── Authentication context
+    │   │       ├── User login/logout state
+    │   │       ├── JWT token management
+    │   │       ├── User role and permissions
+    │   │       ├── Authentication status
+    │   │       └── Provides auth state to entire app
+    │   │
+    │   └── DarkModeContext.jsx
+    │       └── Dark mode / Theme context
+    │           ├── Theme toggle state
+    │           ├── Dark/Light mode preference
+    │           ├── Persists user preference
+    │           └── Applies theme across application
+    │
+    ├── services/
+    │   │   API communication and data services
+    │   │
+    │   └── api.js
+    │       └── Axios API client configuration
+    │           ├── Base URL setup
+    │           ├── Request/response interceptors
+    │           ├── JWT token injection in headers
+    │           ├── Error handling
+    │           ├── Error response formatting
+    │           └── Export reusable axios instance
+    │
+    ├── components/
+    │   │   Reusable React components
+    │   │
+    │   ├── Navbar.jsx
+    │   │   └── Navigation bar component
+    │   │       ├── Logo and branding
+    │   │       ├── Navigation links
+    │   │       ├── User profile dropdown
+    │   │       ├── Dark mode toggle
+    │   │       └── Mobile responsive menu
+    │   │
+    │   ├── ProtectedRoute.jsx
+    │   │   └── Route wrapper component
+    │   │       ├── Checks user authentication
+    │   │       ├── Verifies user role/permissions
+    │   │       ├── Redirects unauthenticated users
+    │   │       └── Prevents unauthorized access
+    │   │
+    │   ├── ScrollToTop.jsx
+    │   │   └── Scroll behavior component
+    │   │       ├── Scrolls to top on route change
+    │   │       ├── Improves UX on page navigation
+    │   │       └── Handles smooth scrolling
+    │   │
+    │   ├── CriteriaPopover.jsx
+    │   │   └── Popover component for evaluation criteria
+    │   │       ├── Displays assessment criteria
+    │   │       ├── Shows scoring guidelines
+    │   │       ├── Provides additional information
+    │   │       └── Positioned floating popover
+    │   │
+    │   ├── LLM_ResultSection.jsx
+    │   │   └── Component for displaying LLM evaluation results
+    │   │       ├── Shows AI-generated feedback
+    │   │       ├── Displays score breakdown
+    │   │       ├── Presents evaluation metrics
+    │   │       └── Formats LLM response data
+    │   │
+    │   ├── ReportView.jsx
+    │   │   └── Assessment report display component
+    │   │       ├── Shows detailed assessment results
+    │   │       ├── Displays performance metrics
+    │   │       ├── Exports report (PDF/DOCX)
+    │   │       └── Chart visualizations
+    │   │
+    │   ├── dashboard/
+    │   │   │   Dashboard-related components
+    │   │   │
+    │   │   ├── evaluation-metrics/
+    │   │   │   ├── index.jsx
+    │   │   │   │   └── Main metrics management component
+    │   │   │   │       ├── List all evaluation metrics
+    │   │   │   │       ├── Create/edit metrics
+    │   │   │   │       └── Admin functionality
+    │   │   │   │
+    │   │   │   └── MetricDetailModal.jsx
+    │   │   │       └── Modal for metric details
+    │   │   │           ├── Display metric information
+    │   │   │           ├── Edit metric properties
+    │   │   │           └── Delete metrics
+    │   │   │
+    │   │   ├── section-management/
+    │   │   │   ├── EditLevelModal.jsx
+    │   │   │   │   └── Modal for editing assessment levels
+    │   │   │   │       ├── Modify level details
+    │   │   │   │       ├── Update difficulty
+    │   │   │   │       └── Set level configuration
+    │   │   │   │
+    │   │   │   └── [other section management files]
+    │   │   │       └── Components for managing sections/folders
+    │   │   │
+    │   │   └── user-management/
+    │   │       └── User-related dashboard components
+    │   │           ├── User list display
+    │   │           ├── User details modal
+    │   │           ├── User performance tracking
+    │   │           ├── Attempt history
+    │   │           └── Admin user controls
+    │   │
+    │   ├── game/
+    │   │   └── Gamified assessment components
+    │   │       ├── Game mechanics UI
+    │   │       ├── Leaderboard display
+    │   │       ├── Achievement badges
+    │   │       └── Interactive game elements
+    │   │
+    │   ├── home/
+    │   │   │   Landing page components
+    │   │   │
+    │   │   ├── HeroSection.jsx
+    │   │   │   └── Hero banner component
+    │   │   │       ├── Main headline and CTA
+    │   │   │       ├── Hero background/image
+    │   │   │       └── Navigation buttons
+    │   │   │
+    │   │   ├── FeatureCard.jsx
+    │   │       └── Feature showcase card
+    │   │           ├── Feature title and description
+    │   │           ├── Icon display
+    │   │           └── Feature benefits
+    │   │
+    │   ├── mcq/
+    │   │   │   Multiple Choice Question components
+    │   │   │
+    │   │   ├── QuestionCard.jsx
+    │   │   │   └── Question display card
+    │   │   │       ├── Question text
+    │   │   │       ├── Multiple choice options
+    │   │   │       ├── Option selection UI
+    │   │   │       ├── Answer validation
+    │   │   │       └── Visual feedback
+    │   │   │
+    │   │   └── Sidebar.jsx
+    │   │       └── MCQ assessment sidebar
+    │   │           ├── Question list with indicators
+    │   │           ├── Navigation between questions
+    │   │           ├── Progress tracker
+    │   │           ├── Time counter
+    │   │           └── Submit button
+    │   │
+    │   ├── subjective-questions/
+    │   │   │   Open-ended question components
+    │   │   │
+    │   │   ├── Assessment.jsx
+    │   │   │   └── Subjective question assessment page
+    │   │   │       ├── Question display
+    │   │   │       ├── Text input area
+    │   │   │       ├── Answer submission
+    │   │   │       ├── LLM evaluation trigger
+    │   │   │       └── Result display
+    │   │   │
+    │   │   └── Sidebar.jsx
+    │   │       └── Subjective assessment sidebar
+    │   │           ├── Question list
+    │   │           ├── Navigation controls
+    │   │           ├── Progress tracking
+    │   │           └── Submit controls
+    │   │
+    │   └── ui/
+    │       │   Reusable UI component library
+    │       │
+    │       ├── Button.jsx
+    │       │   └── Generic button component
+    │       │       ├── Multiple variants (primary, secondary)
+    │       │       ├── Disabled state
+    │       │       ├── Loading state
+    │       │       └── Click handler props
+    │       │
+    │       ├── ActionButtons.jsx
+    │       │   └── Action button group component
+    │       │       ├── Save/Cancel buttons
+    │       │       ├── Confirm/Deny buttons
+    │       │       └── Multiple action layouts
+    │       │
+    │       ├── CancelButton.jsx
+    │       │   └── Styled cancel button
+    │       │       ├── Consistent cancel styling
+    │       │       ├── Standard cancel behavior
+    │       │       └── Error state display
+    │       │
+    │       ├── ActiveStatusToggleButton.jsx
+    │       │   └── Toggle button for active/inactive status
+    │       │       ├── Status indicator
+    │       │       ├── Toggle functionality
+    │       │       ├── Confirmation handling
+    │       │       └── Loading states
+    │       │
+    │       ├── StatusCheckbox.jsx
+    │       │   └── Checkbox with status indicator
+    │       │       ├── Checked/unchecked states
+    │       │       ├── Label display
+    │       │       ├── Disabled state
+    │       │       └── Change handlers
+    │       │
+    │       ├── ModalContainer.jsx
+    │       │   └── Reusable modal wrapper
+    │       │       ├── Modal backdrop
+    │       │       ├── Close button
+    │       │       ├── Header/footer sections
+    │       │       └── Content area
+    │       │
+    │       ├── ConfirmModal.jsx
+    │       │   └── Confirmation dialog component
+    │       │       ├── Warning message
+    │       │       ├── Confirm/Cancel buttons
+    │       │       ├── Custom title and message
+    │       │       └── Confirmation callback
+    │       │
+    │       ├── AppNotification.jsx
+    │       │   └── Toast/notification component
+    │       │       ├── Success/error/info messages
+    │       │       ├── Auto-dismiss capability
+    │       │       ├── Positioning control
+    │       │       └── Action buttons in notification
+    │       │
+    │       ├── Loader.jsx
+    │       │   └── Loading spinner component
+    │       │       ├── Animated spinner
+    │       │       ├── Loading text
+    │       │       ├── Full-screen or inline
+    │       │       └── Size variants
+    │       │
+    │       ├── Shimmer.jsx
+    │       │   └── Skeleton/shimmer loading component
+    │       │       ├── Placeholder animations
+    │       │       ├── Content width customization
+    │       │       ├── Multiple shimmer variants
+    │       │       └── Smooth fade-in transitions
+    │       │
+    │       ├── Pagination.jsx
+    │       │   └── Pagination control component
+    │       │       ├── Page number buttons
+    │       │       ├── Previous/Next navigation
+    │       │       ├── Current page indicator
+    │       │       ├── Items per page selector
+    │       │       └── Page change handler
+    │       │
+    │       └── CustomScroll.jsx
+    │           └── Custom scrollbar styling component
+    │               ├── Styled scrollbar wrapper
+    │               ├── Smooth scrolling behavior
+    │               ├── Dark/light mode compatible
+    │               └── Content container
+    │
+    └── pages/
+        │   Page components - One per route/page
+        │
+        ├── Home.jsx
+        │   └── Landing/home page
+        │       ├── Hero section
+        │       ├── Features showcase
+        │       ├── Benefits section
+        │       ├── Call-to-action buttons
+        │       └── Company information
+        │
+        ├── Login.jsx
+        │   └── User authentication page
+        │       ├── Email/password input
+        │       ├── Login form submission
+        │       ├── Error message display
+        │       ├── Remember me option
+        │       ├── Sign up link
+        │       └── API authentication call
+        │
+        ├── Logout.jsx
+        │   └── Logout handling page
+        │       ├── Clear authentication token
+        │       ├── Clear user context
+        │       ├── Redirect to home
+        │       └── Session cleanup
+        │
+        ├── AdminDashboard.jsx
+        │   └── Admin control panel
+        │       ├── Admin-only sections
+        │       ├── User management
+        │       ├── Assessment management
+        │       ├── Evaluation metrics admin
+        │       ├── Reports and analytics
+        │       └── System configuration
+        │
+        ├── UserDashboard.jsx
+        │   └── User profile dashboard
+        │       ├── User information
+        │       ├── Assessment history
+        │       ├── Performance stats
+        │       ├── Available assessments
+        │       ├── Report viewing
+        │       └── Profile settings
+        │
+        ├── AuthError.jsx
+        │   └── Authentication error page
+        │       ├── Error message display
+        │       ├── Reason explanation
+        │       ├── Recovery options
+        │       └── Redirect link
+        │
+        ├── NotFound.jsx
+        │   └── 404 not found page
+        │       ├── 404 error message
+        │       ├── Helpful suggestions
+        │       ├── Navigation links
+        │       └── Search option
+        │
+        └── assessments/
+            │   Assessment-related pages
+            │
+            ├── MCQs.jsx
+            │   └── Multiple Choice Question assessment page
+            │       ├── Question display (MCQ component)
+            │       ├── Sidebar with navigation
+            │       ├── Timer/duration tracking
+            │       ├── Answer submission
+            │       ├── Question navigation
+            │       └── Result calculation
+            │
+            ├── SubjectiveQuestions.jsx
+            │   └── Open-ended assessment page
+            │       ├── Question display
+            │       ├── Text editor/input area
+            │       ├── Question navigation (Sidebar)
+            │       ├── Answer submission
+            │       ├── LLM evaluation trigger
+            │       └── Results display
+            │
+            └── Game.jsx
+                └── Gamified assessment page
+                    ├── Interactive game interface
+                    ├── Question presentation
+                    ├── Game mechanics (points, lives)
+                    ├── Leaderboard integration
+                    ├── Real-time feedback
+                    └── Score accumulation
+
+================================================================================
+COMPONENT IMPORT PATTERNS:
+================================================================================
+
+Context Hooks:
+  import { useContext } from 'react';
+  import { AuthContext } from '../context/AuthContext';
+  const { user, logout } = useContext(AuthContext);
+
+API Calls:
+  import api from "../services/api.js";
+  import { apiEndpoints } from "../apiEndpoints.js";
+  const response = await api.get('apiEndpoints.<endpoint name>');
+
+Constants:
+  import { themeColors } from '../constant/themeColors';
+  const color = themeColors.primary;
+
+Router:
+  import { useNavigate, useParams } from 'react-router-dom';
+  const navigate = useNavigate();
+  const { id } = useParams();

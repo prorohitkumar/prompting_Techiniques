@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+*:focus {
+  outline: none;
+}
+
+/* Smooth theme transitions for all elements */
+html {
+  color-scheme: light;
+  transition: color-scheme 0.3s ease;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+  background-color: #f8fafc;
+  color: #1f2937;
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+body.dark {
+  background-color: #0f0f1a;
+  color: #f3f4f6;
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* Optimize transitions for specific elements */
+button,
+a,
+input,
+textarea,
+select {
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out,
+    border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+/* Smooth shadow transitions */
+[class*="shadow"] {
+  transition: box-shadow 0.3s ease-in-out;
+}
+
+/* Smooth border transitions */
+[class*="border"] {
+  transition: border-color 0.3s ease-in-out;
+}
+
+@media (max-width: 1440px) {
+  html {
+    font-size: 90%;
+  }
+}

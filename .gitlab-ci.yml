@@ -1,0 +1,136 @@
+stages:
+  - build
+  - pull_and_push
+  - deploy
+
+variables:
+  DOCKER_BUILDKIT: 1
+  SERVICE_NAME: "prompt-cred"         # change as needed
+  REGION: $AWS_DEFAULT_REGION                # set AWS region env variable in CI/CD settings
+  DOCKER_IMAGE: $CI_REGISTRY_IMAGE/$SERVICE_NAME:$CI_COMMIT_REF_NAME
+
+# --------------------------
+# Prepare: install deps & (optional) client build
+# --------------------------
+prepare:
+  stage: build
+  image: $CI_REGISTRY/$PULL_BASE_IMAGES_PREFIX/node:20-alpine
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "master"'
+      variables:
+        ENV: prod
+    - if: '$CI_COMMIT_REF_NAME == "preprod"'
+      variables:
+        ENV: preprod
+    - if: '$CI_COMMIT_REF_NAME =~ /^dev$|^staging$|^qa$/'
+      variables:
+        ENV: dev
+    - when: never
+  tags:
+    - DEPLOYMENT_PIPELINE_ONLY
+    - ARM_SUPPORTED
+    - ENV_PROD
+    - GITSTACK-DOCKER-EXECUTOR
+    - TLS_SUPPORTED
+  script:
+    - export CI=false
+    - npm ci --prefix server
+    # If you still want to build client inside CI, uncomment:
+    - npm ci --prefix client
+    - npm run build --prefix client
+  cache:
+    key:
+      files:
+        - server/package-lock.json
+        - client/package-lock.json
+    paths:
+      - .npm
+  artifacts:
+    expire_in: 12 hours
+    paths:
+      - server/node_modules/
+      - client/dist/    # if you build client here
+
+# --------------------------
+# Build and push docker image (multi-arch)
+# --------------------------
+docker_image:
+  image: $CI_REGISTRY/$PULL_BASE_IMAGES_PREFIX/docker:29
+  stage: pull_and_push
+  needs:
+    - job: prepare
+      artifacts: true
+  services:
+    - name: $CI_REGISTRY/$PULL_BASE_IMAGES_PREFIX/docker:29-dind
+      alias: docker
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "master"'
+      variables:
+        ENV: prod
+    - if: '$CI_COMMIT_REF_NAME == "preprod"'
+      variables:
+        ENV: preprod
+    - if: '$CI_COMMIT_REF_NAME =~ /^dev$|^staging$|^qa$/'
+      variables:
+        ENV: dev
+    - when: never
+  tags:
+    - DEPLOYMENT_PIPELINE_ONLY
+    - ARM_SUPPORTED
+    - ENV_PROD
+    - GITSTACK-DOCKER-EXECUTOR
+    - TLS_SUPPORTED
+  before_script:
+    - ls
+    - docker version
+    - echo $AWS_ECR_TOKEN | docker login --username AWS --password-stdin $CI_REGISTRY
+    - aws ecr create-repository --repository-name $REPO_BASE_PATH/$SERVICE_NAME || true
+    - echo "Building $DOCKER_IMAGE at $CI_REGISTRY"
+    - docker pull "$DOCKER_IMAGE" || true
+  script:
+    - git clone https://$DEPLOY_GITLAB_USER:$DEPLOY_GITLAB_TOKEN@gitstack.stackroute.in/digital-tools/ai-private-repo.git -b main /private_repo
+    - cp /private_repo/${CI_PROJECT_NAME}/${ENV}.env .env
+    - ls
+    - docker context create default-builder
+    - docker buildx create --use default-builder --name multi-platform-builder
+    - docker buildx build --rm --build-arg "CI_REGISTRY_BASE=$CI_REGISTRY/$PULL_BASE_IMAGES_PREFIX" --platform linux/arm64 --tag "$DOCKER_IMAGE" -f Dockerfile --push .
+  after_script:
+    - docker images
+
+# --------------------------
+# Deploy to AWS ECS based on branch/environment
+# --------------------------
+deploy_ecs:
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master"
+      variables:
+        ENV: prod
+        CLUSTER: srt-spark-prod-ecs-cluster
+        SERVICE_NAME_ECS: spark-promt-cred-prod-service
+        TASK_DEFINITION_NAME: spark-promt-cred-prod-task-def
+    - if: $CI_COMMIT_REF_NAME == "dev"
+      variables:
+        ENV: dev
+        CLUSTER: srt-spark-qa-ecs-cluster
+        SERVICE_NAME_ECS: spark-prompt-cred-dev-service
+        TASK_DEFINITION_NAME: spark-prompt-cred-dev-task-def
+    - if: $CI_COMMIT_REF_NAME == "preprod"
+      variables:
+        ENV: preprod
+        CLUSTER: srt-spark-qa-ecs-cluster
+  image: $CI_REGISTRY/$PULL_BASE_IMAGES_PREFIX/docker:29-dind
+  stage: deploy
+  tags:
+    - DEPLOYMENT_PIPELINE_ONLY
+    - ARM_SUPPORTED
+    - ENV_PROD
+    - GITSTACK-DOCKER-EXECUTOR
+    - TLS_SUPPORTED
+  script:
+    - echo $DOCKER_IMAGE
+    - echo "Updating the service..."
+    - aws ecs update-service --region "${AWS_DEFAULT_REGION}" --cluster "${CLUSTER}" --service "${SERVICE_NAME_ECS}"  --task-definition "${TASK_DEFINITION_NAME}" --force-new-deployment
+  environment:
+    name: ${ENV}
