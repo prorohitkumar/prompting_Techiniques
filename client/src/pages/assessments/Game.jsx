@@ -45,7 +45,11 @@ function Game({ userObj }) {
       const res = await api.get(apiEndpoints.USER_DETAILS(userObj._id), {
         params: { progress: true },
       });
-      setUserProgress(res.data?.user?.progress || { completedLevels: [] });
+      const progress = res.data?.user?.progress || {};
+      setUserProgress({
+        ...progress,
+        completedLevels: progress.completedLevels || []
+      });
     } catch (err) {
       console.error("Error fetching progress:", err);
     } finally {
@@ -173,7 +177,7 @@ function Game({ userObj }) {
       // Only keep completed IDs that still exist in the level list
       const validLevelIds = new Set(levels.map(l => l._id));
       const completedValid = new Set(
-        userProgress.completedLevels.filter(id => validLevelIds.has(id))
+        (userProgress.completedLevels || []).filter(id => validLevelIds.has(id))
       );
 
       // Pick the first level that is NOT completed; if all completed, stay at the last

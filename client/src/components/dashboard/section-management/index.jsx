@@ -126,9 +126,15 @@ function SectionManagement({ darkMode, themeColors }) {
       await api.delete(config.deleteEndpoint(item._id));
       setNotification({ message: `${type.charAt(0).toUpperCase() + type.slice(1)} deleted`, type: "success" });
 
-      await fetchEntities(type, item.folder || item.folder?._id);
+      const itemFolderNameOrId = item.folder || item.folder?._id;
       const currentId = currentFolder?._id || currentFolder;
       const itemId = item.folder?._id || item.folder;
+
+      // Refresh the item's own folder.
+      // If it's the folder we are currently viewing, pass the object to preserve 'isMaster' flag.
+      await fetchEntities(type, itemId === currentId ? currentFolder : itemFolderNameOrId);
+
+      // If we are viewing a different folder (e.g. Master Repo), refresh it too
       if (currentId && currentId !== itemId) {
         await fetchEntities(type, currentFolder);
       }
@@ -145,10 +151,16 @@ function SectionManagement({ darkMode, themeColors }) {
     const newActive = !item.active;
     try {
       await api.put(config.editEndpoint(item._id), { active: newActive });
-      await fetchEntities(type, item.folder || item.folder?._id);
+      
+      const itemFolderId = item.folder?._id || item.folder;
       const currentId = currentFolder?._id || currentFolder;
-      const itemId = item.folder?._id || item.folder;
-      if (currentId && currentId !== itemId) {
+
+      // Refresh the item's own folder. 
+      // If it's the folder we are currently viewing, pass the object to preserve 'isMaster' flag.
+      await fetchEntities(type, itemFolderId === currentId ? currentFolder : itemFolderId);
+
+      // If we are viewing a different folder (e.g. Master Repo), refresh it too
+      if (currentId && currentId !== itemFolderId) {
         await fetchEntities(type, currentFolder);
       }
       setNotification({ message: `${type.charAt(0).toUpperCase() + type.slice(1)} status updated`, type: "success" });

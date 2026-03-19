@@ -149,16 +149,18 @@ export default function Navbar() {
             {modeToggleIcon}
           </button>
 
-          <button
-            onClick={() => handleNavClick("/logout")}
-            className={`flex items-center gap-2 px-3 py-2 cursor-pointer rounded-md text-sm font-medium border ${darkMode
-              ? "border-red-400/30 bg-red-400/10 text-red-300 hover:bg-red-400/20"
-              : "border-red-500/20 bg-red-500/10 text-red-600 hover:bg-red-500/20"
-              } transition-colors`}
-          >
-            <LogOut size={16} />
-            <span className="hidden lg:inline">Logout</span>
-          </button>
+          {(location.pathname === "/" || location.pathname === "/dashboard") && (
+            <button
+              onClick={() => handleNavClick("/logout")}
+              className={`flex items-center gap-2 px-3 py-2 cursor-pointer rounded-md text-sm font-medium border ${darkMode
+                ? "border-red-400/30 bg-red-400/10 text-red-300 hover:bg-red-400/20"
+                : "border-red-500/20 bg-red-500/10 text-red-600 hover:bg-red-500/20"
+                } transition-colors`}
+            >
+              <LogOut size={16} />
+              <span className="hidden lg:inline">Logout</span>
+            </button>
+          )}
         </div>
 
         {/* Mobile Hamburger */}
@@ -236,18 +238,20 @@ export default function Navbar() {
                 {modeToggleText}
               </button>
 
-              <button
-                onClick={() => handleNavClick("/logout")}
-                className={`flex items-center gap-3 py-3 px-4 rounded-md font-medium ${mobileMenuTextSize} ${mobileText} ${mobileHover} transition-colors`}
-              >
-                <span className="flex items-center justify-center w-9 h-9 rounded-md bg-red-500/10">
-                  <LogOut size={18} className="text-red-500" />
-                </span>
+              {(location.pathname === "/" || location.pathname === "/dashboard") && (
+                <button
+                  onClick={() => handleNavClick("/logout")}
+                  className={`flex items-center gap-3 py-3 px-4 rounded-md font-medium ${mobileMenuTextSize} ${mobileText} ${mobileHover} transition-colors`}
+                >
+                  <span className="flex items-center justify-center w-9 h-9 rounded-md bg-red-500/10">
+                    <LogOut size={18} className="text-red-500" />
+                  </span>
 
-                <span className="text-red-500 dark:text-red-400">
-                  Logout
-                </span>
-              </button>
+                  <span className="text-red-500 dark:text-red-400">
+                    Logout
+                  </span>
+                </button>
+              )}
             </nav>
           </div>
         </div>
